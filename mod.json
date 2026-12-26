@@ -1,9 +1,9 @@
 {
-  "geode": ">=4.0.0",
+  "geode": ">=6.0.0",
   "gd": { "win": "2.2091", "android": "2.2091" },
   "id": "hesta.gd-recorder",
   "name": "GD-Recorder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "developer": "hesta-lang",
   "description": "Faithful gameplay recorder for Geometry Dash. Initial pause-menu integration scaffold.",
   "repository": "https://github.com/hesta-lang/GD-Recorder",
