@@ -6,28 +6,72 @@
   },
   "id": "hesta.gd-recorder",
   "name": "GD-Recorder",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "developer": "hesta-lang",
-  "description": "Faithful Geometry Dash recorder. Adds persistent recording configuration; capture and encoding are not implemented yet.",
+  "description": "Faithful Geometry Dash recorder. Adds a white pause-menu placeholder and persistent recording, audio, export, and clip preferences; capture is not implemented yet.",
   "repository": "https://github.com/hesta-lang/GD-Recorder",
-  "tags": ["utility", "offline"],
+  "tags": [
+    "utility",
+    "offline"
+  ],
   "settings": {
+    "general-title": {
+      "type": "title",
+      "name": "General",
+      "description": "Persistent preferences for GD-Recorder. The capture engine is not available yet."
+    },
+    "recording-profile": {
+      "type": "string",
+      "name": "Recording Profile",
+      "description": "Balanced targets 1080p60 when the device supports it. Performance reduces load; Quality prioritizes image detail.",
+      "default": "Balanced",
+      "one-of": [
+        "Performance",
+        "Balanced",
+        "Quality",
+        "Custom"
+      ]
+    },
+    "start-on-resume": {
+      "type": "bool",
+      "name": "Start When Resuming",
+      "description": "Planned behavior: arm recording from the panel and begin when gameplay resumes.",
+      "default": false
+    },
+    "show-size-estimate": {
+      "type": "bool",
+      "name": "Show Estimated File Size",
+      "description": "Show a projected recording size based on duration and selected encoding settings when the estimator is implemented.",
+      "default": true
+    },
+    "filename-template": {
+      "type": "string",
+      "name": "File Name Template",
+      "description": "Available placeholders will include level, date, time, and session number.",
+      "default": "{level}_{date}_{time}_{session}"
+    },
     "video-title": {
       "type": "title",
-      "name": "Video Recording",
-      "description": "These preferences are saved between sessions. Recording is not enabled in this build."
+      "name": "Video",
+      "description": "Resolution, frame rate, bitrate, and hardware encoding preferences."
     },
     "recording-resolution": {
       "type": "string",
       "name": "Resolution",
-      "description": "Target output resolution for future recordings.",
-      "default": "720p",
-      "one-of": ["720p", "1080p", "Native"]
+      "description": "1080p is the target default. Actual support depends on the device and encoder.",
+      "default": "1080p",
+      "one-of": [
+        "480p",
+        "720p",
+        "1080p",
+        "1440p",
+        "Native"
+      ]
     },
     "recording-fps": {
       "type": "int",
       "name": "Frame Rate",
-      "description": "Target recording frame rate.",
+      "description": "Target frame rate. The recorder must not fabricate frames to claim a higher FPS.",
       "default": 60,
       "min": 30,
       "max": 60,
@@ -41,9 +85,9 @@
     "recording-bitrate": {
       "type": "int",
       "name": "Video Bitrate (Mbps)",
-      "description": "Target video bitrate.",
+      "description": "Target video bitrate. Higher values increase file size and encoding load.",
       "default": 12,
-      "min": 4,
+      "min": 3,
       "max": 30,
       "control": {
         "slider": true,
@@ -53,67 +97,175 @@
     "hardware-encoding": {
       "type": "bool",
       "name": "Hardware Encoding",
-      "description": "Prefer the device hardware encoder when the recording backend is available.",
+      "description": "Prefer Android MediaCodec hardware encoding when compatible.",
       "default": true
     },
     "audio-title": {
       "type": "title",
-      "name": "Audio"
+      "name": "Audio",
+      "description": "Configure the audio source and optional microphone processing."
     },
     "recording-music": {
       "type": "string",
       "name": "Recording Music Source",
-      "description": "Choose between the live game audio and the separate Jukebox recording source.",
-      "default": "Game audio",
-      "one-of": ["Game audio", "Jukebox"]
+      "description": "The recording source is independent from the music heard by the player when the Jukebox bridge is available.",
+      "default": "Game Audio",
+      "one-of": [
+        "Game Audio",
+        "Jukebox Recording"
+      ]
     },
     "microphone": {
       "type": "bool",
       "name": "Record Microphone",
-      "description": "Include a separate microphone track in future recordings.",
+      "description": "Capture a separate microphone track.",
       "default": false
     },
     "audio-cleaner": {
       "type": "bool",
       "name": "Audio Cleaner",
-      "description": "Enable non-destructive audio cleanup for future exports. It must not remove or invent gameplay events.",
+      "description": "Non-destructive cleanup only. It must not invent clicks or erase real gameplay events.",
       "default": false
     },
     "cleaner-intensity": {
       "type": "float",
       "name": "Cleaning Intensity",
-      "description": "Strength of the non-destructive audio cleanup.",
+      "description": "Strength of optional audio cleanup.",
       "default": 0.5,
-      "min": 0.0,
-      "max": 1.0,
+      "min": 0,
+      "max": 1,
       "control": {
         "slider": true,
         "slider-step": 0.05
       },
       "enable-if": "audio-cleaner"
     },
+    "audio-monitor": {
+      "type": "bool",
+      "name": "Audio Level Monitor",
+      "description": "Planned monitor with separate levels for game audio, recording music, and microphone.",
+      "default": true
+    },
     "output-title": {
       "type": "title",
-      "name": "Output"
+      "name": "Export",
+      "description": "Export variants and destination preferences."
     },
     "export-with-mic": {
       "type": "bool",
-      "name": "Save Version With Microphone",
-      "description": "Export a video with the microphone track.",
+      "name": "Export Version With Microphone",
+      "description": "Create an MP4 containing the microphone track when microphone capture is enabled.",
       "default": true,
       "enable-if": "microphone"
     },
     "export-without-mic": {
       "type": "bool",
-      "name": "Save Version Without Microphone",
-      "description": "Export a clean video without the microphone track.",
+      "name": "Export Version Without Microphone",
+      "description": "Create a clean MP4 without microphone audio.",
       "default": true
     },
     "output-folder": {
       "type": "folder",
       "name": "Destination Folder",
-      "description": "Folder for future exported recordings.",
+      "description": "Folder for exported recordings and clips.",
       "default": "{mod_save_dir}/recordings"
+    },
+    "clips-title": {
+      "type": "title",
+      "name": "Clips",
+      "description": "Automatically extract one selected run from the continuous recording. Clips do not interrupt the main recording."
+    },
+    "clips-enabled": {
+      "type": "bool",
+      "name": "Enable Automatic Clips",
+      "description": "Enable percentage-based run clipping when the capture backend is implemented.",
+      "default": false
+    },
+    "clip-start-percent": {
+      "type": "int",
+      "name": "Clip Start Percentage",
+      "description": "The clip begins when the run reaches this percentage.",
+      "default": 70,
+      "min": 0,
+      "max": 100,
+      "control": {
+        "slider": true,
+        "slider-step": 1
+      },
+      "enable-if": "clips-enabled"
+    },
+    "clip-death-threshold": {
+      "type": "int",
+      "name": "Death Percentage Threshold",
+      "description": "A death at this percentage or any higher percentage completes the clip. Deaths below this threshold do not.",
+      "default": 95,
+      "min": 0,
+      "max": 100,
+      "control": {
+        "slider": true,
+        "slider-step": 1
+      },
+      "enable-if": "clips-enabled"
+    },
+    "clip-on-completion": {
+      "type": "bool",
+      "name": "Create Clip On Level Completion",
+      "description": "Also create a clip when the player completes the level, even without dying.",
+      "default": true,
+      "enable-if": "clips-enabled"
+    },
+    "clip-preroll": {
+      "type": "int",
+      "name": "Clip Pre-roll (Seconds)",
+      "description": "Include a small lead-in before the configured start percentage.",
+      "default": 2,
+      "min": 0,
+      "max": 10,
+      "control": {
+        "slider": true,
+        "slider-step": 1
+      },
+      "enable-if": "clips-enabled"
+    },
+    "library-title": {
+      "type": "title",
+      "name": "Recording Library",
+      "description": "The planned library will list recordings and clips with duration, file size, date, and location."
+    },
+    "library-sort": {
+      "type": "string",
+      "name": "Sort Recordings By",
+      "description": "Preferred ordering for the future recording manager.",
+      "default": "Newest First",
+      "one-of": [
+        "Newest First",
+        "Oldest First",
+        "Largest First",
+        "Smallest First"
+      ]
+    },
+    "show-size-in-library": {
+      "type": "bool",
+      "name": "Show File Sizes",
+      "description": "Show file sizes in the recording manager when it is implemented.",
+      "default": true
+    },
+    "diagnostics-title": {
+      "type": "title",
+      "name": "Device Diagnostics",
+      "description": "Hardware capability detection and compatibility information."
+    },
+    "auto-detect-encoder": {
+      "type": "bool",
+      "name": "Detect Hardware Encoder",
+      "description": "Automatically inspect available hardware encoders and supported output sizes.",
+      "default": true
+    },
+    "show-device-diagnostics": {
+      "type": "bool",
+      "name": "Show Device Diagnostics",
+      "description": "Show detected encoder, supported resolutions, and recording limitations in the panel.",
+      "default": true
     }
   }
 }

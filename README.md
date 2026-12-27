@@ -2,27 +2,35 @@
 
 GD-Recorder is a Geometry Dash / Geode mod designed to record real gameplay faithfully. It must not change physics, inputs, hitboxes, level visibility, or the result of a run.
 
-## Current status — 0.2.0 configuration foundation
+## Current status — 0.3.0 interface and configuration
 
-This release adds a pause-menu entry that opens the mod's persistent settings panel. The entry reuses the stock Resume button texture, leaves the original Resume button intact, and never starts recording automatically.
+This version adds a temporary white-square button to the pause menu. Pressing it opens the Geode settings panel, where preferences are grouped into these sections:
 
-The settings panel now stores the planned configuration between sessions:
+- **General:** recording profile, start-on-resume preference, estimated file size, and filename template.
+- **Video:** resolution (1080p default), 30/60 FPS target, bitrate, and hardware encoding preference.
+- **Audio:** game audio or Jukebox Recording source, microphone, Audio Cleaner, and level monitor preference.
+- **Export:** MP4 variants with and without microphone and destination folder.
+- **Clips:** enable automatic clips, start percentage, minimum death percentage, clip on level completion, and pre-roll.
+- **Recording Library:** sorting and file-size display preferences.
+- **Device Diagnostics:** hardware encoder detection and device capability display preferences.
 
-- **Video:** resolution, target FPS, bitrate, and hardware encoding preference.
-- **Audio:** Game audio or Jukebox source, microphone capture, Audio Cleaner, and cleanup intensity.
-- **Output:** export with microphone, export without microphone, and destination folder.
+Geode stores these settings between sessions. The pause-menu button is only a placeholder and does not start or stop recording.
 
-**Important:** this is still not a functional video recorder. The capture engine, hardware encoder, independent audio routing, microphone capture, and MP4 export are not implemented. There is no Start Recording action in this build. The settings are saved for the later recording backend and do not currently change gameplay or audio.
+## Not implemented yet
 
-## Planned implementation
+The capture engine, hardware encoder, audio routing, Jukebox bridge, microphone capture, MP4 export, automatic clip extraction, file-size estimator, audio meters, recording manager, and live device diagnostics are not functional in this build. The new settings only define the intended configuration and do not claim those systems are operational.
 
-1. CaptureEngine: capture actual rendered frames without changing gameplay.
-2. Encoder: hardware video encoding where supported.
-3. AudioRouter: independent Live and Recording audio paths.
-4. JukeboxBridge: select Recording music without changing what the player hears.
-5. Microphone capture: optional separate microphone track.
-6. ExportManager: produce MP4 variants with and without microphone audio.
-7. AudioCleaner: non-destructive cleanup that does not invent or erase gameplay events.
+## Planned recording behavior
+
+- One continuous main recording per session, including deaths and level restarts.
+- Stop the main recording manually from the recorder panel or automatically when leaving the level.
+- Opening the recorder panel must never appear in the exported video.
+- Clips are separate extracts from the continuous recording. A configured run starts at the selected percentage and is saved if the player dies at or above the death threshold, or completes the level.
+- The main recording continues while a clip is extracted.
+
+## Performance goals
+
+Target 1080p60 on a broad range of devices where hardware capabilities permit it. Prefer Android MediaCodec hardware encoding, GPU-side capture/scaling, reusable bounded buffers, and asynchronous processing. The mod must report unsupported configurations rather than fabricate frames or promise performance the device cannot deliver.
 
 ## Integrity constraints
 
@@ -32,4 +40,4 @@ No speed manipulation, hidden obstacles, input automation, hitbox or physics cha
 
 GitHub Actions builds the Android ARM64 package using the official Geode build action. The workflow does not modify the Geometry Dash APK.
 
-Target declared by this project: Geometry Dash 2.2091, Android ARM64, Geode 6.2.0. The workflow build must pass before the package is considered installable, and runtime behavior still requires device testing.
+Target declared by this project: Geometry Dash 2.2091, Android ARM64, Geode 6.2.0. A successful CI build is required before the package is considered installable, and runtime behavior still requires device testing.
