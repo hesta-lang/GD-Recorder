@@ -4,47 +4,58 @@
 
 using namespace geode::prelude;
 
-// The pause-menu entry only opens configuration. It never starts recording
-// automatically and does not modify gameplay or the stock Resume button.
+// Independent pause-layer button. It does not depend on internal IDs or
+// textures belonging to the stock Resume button.
 class $modify(GDRecorderPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        auto menu = this->getChildByID("right-button-menu");
-        if (!menu) {
-            log::warn("[GD-Recorder] right-button-menu not found");
+        // Avoid adding a second entry if the pause layer is rebuilt.
+        if (this->getChildByID("gd-recorder-menu")) {
             return;
         }
 
-        auto resume = typeinfo_cast<CCMenuItemSpriteExtra*>(
-            this->getChildByID("resume-button")
-        );
-        if (!resume || !resume->getNormalImage()) {
-            log::warn("[GD-Recorder] stock Resume button not found; no substitute icon added");
+        auto label = CCLabelBMFont::create("REC", "bigFont.fnt");
+        if (!label) {
+            log::error("[GD-Recorder] Could not create REC label");
             return;
         }
 
-        auto icon = typeinfo_cast<CCSprite*>(resume->getNormalImage()->copy());
-        if (!icon) {
-            log::warn("[GD-Recorder] could not clone the stock Resume icon");
-            return;
-        }
-
-        auto button = CCMenuItemSpriteExtra::create(
-            icon,
+        auto item = CCMenuItemLabel::create(
+            label,
             this,
             menu_selector(GDRecorderPauseLayer::onGDRecorder)
         );
-        if (!button) return;
+        if (!item) {
+            log::error("[GD-Recorder] Could not create pause-menu item");
+            return;
+        }
 
-        button->setID("gd-recorder-button");
-        menu->addChild(button);
-        menu->updateLayout();
+        item->setID("gd-recorder-button");
+        item->setScale(0.55f);
+
+        auto menu = CCMenu::create(item, nullptr);
+        if (!menu) {
+            log::error("[GD-Recorder] Could not create recorder menu");
+            return;
+        }
+
+        menu->setID("gd-recorder-menu");
+        menu->setPosition(CCPointZero);
+        menu->setZOrder(1000);
+
+        // Position relative to the PauseLayer bounds: upper-right corner.
+        auto const size = this->getContentSize();
+        constexpr float margin = 28.f;
+        item->setPosition({size.width - margin, size.height - margin});
+
+        this->addChild(menu, 1000);
+        log::info("[GD-Recorder] Pause button added at upper-right ({}, {})",
+            size.width - margin, size.height - margin);
     }
 
     void onGDRecorder(CCObject*) {
-        // Geode owns the settings UI and persists values between sessions.
-        // Recording remains unavailable until the capture/encoder backend exists.
+        // Opens preferences only. Recording is not implemented in this build.
         geode::openSettingsPopup(Mod::get(), true);
     }
 };
