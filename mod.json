@@ -1,19 +1,123 @@
 {
   "geode": "6.2.0",
-  "gd": { "win": "2.2091", "android": "2.2091" },
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091"
+  },
   "id": "hesta.gd-recorder",
   "name": "GD-Recorder",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "developer": "hesta-lang",
-  "description": "Faithful gameplay recorder for Geometry Dash. Initial pause-menu integration scaffold.",
+  "description": "Faithful Geometry Dash recorder. Adds persistent recording configuration; capture and encoding are not implemented yet.",
   "repository": "https://github.com/hesta-lang/GD-Recorder",
   "tags": ["utility", "offline"],
   "settings": {
-    "show-status-message": {
-      "name": "Show recorder status message",
-      "description": "Show a notice when recorder features are not implemented yet.",
+    "video-title": {
+      "type": "title",
+      "name": "Video Recording",
+      "description": "These preferences are saved between sessions. Recording is not enabled in this build."
+    },
+    "recording-resolution": {
+      "type": "string",
+      "name": "Resolution",
+      "description": "Target output resolution for future recordings.",
+      "default": "720p",
+      "one-of": ["720p", "1080p", "Native"]
+    },
+    "recording-fps": {
+      "type": "int",
+      "name": "Frame Rate",
+      "description": "Target recording frame rate.",
+      "default": 60,
+      "min": 30,
+      "max": 60,
+      "control": {
+        "slider": true,
+        "slider-step": 30,
+        "arrows": true,
+        "arrow-step": 30
+      }
+    },
+    "recording-bitrate": {
+      "type": "int",
+      "name": "Video Bitrate (Mbps)",
+      "description": "Target video bitrate.",
+      "default": 12,
+      "min": 4,
+      "max": 30,
+      "control": {
+        "slider": true,
+        "slider-step": 1
+      }
+    },
+    "hardware-encoding": {
       "type": "bool",
+      "name": "Hardware Encoding",
+      "description": "Prefer the device hardware encoder when the recording backend is available.",
       "default": true
+    },
+    "audio-title": {
+      "type": "title",
+      "name": "Audio"
+    },
+    "recording-music": {
+      "type": "string",
+      "name": "Recording Music Source",
+      "description": "Choose between the live game audio and the separate Jukebox recording source.",
+      "default": "Game audio",
+      "one-of": ["Game audio", "Jukebox"]
+    },
+    "microphone": {
+      "type": "bool",
+      "name": "Record Microphone",
+      "description": "Include a separate microphone track in future recordings.",
+      "default": false
+    },
+    "audio-cleaner": {
+      "type": "bool",
+      "name": "Audio Cleaner",
+      "description": "Enable non-destructive audio cleanup for future exports. It must not remove or invent gameplay events.",
+      "default": false
+    },
+    "cleaner-intensity": {
+      "type": "float",
+      "name": "Cleaning Intensity",
+      "description": "Strength of the non-destructive audio cleanup.",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "control": {
+        "slider": true,
+        "slider-step": 0.05
+      },
+      "enable-if": {
+        "==": ["audio-cleaner", true]
+      }
+    },
+    "output-title": {
+      "type": "title",
+      "name": "Output"
+    },
+    "export-with-mic": {
+      "type": "bool",
+      "name": "Save Version With Microphone",
+      "description": "Export a video with the microphone track.",
+      "default": true,
+      "enable-if": {
+        "==": ["microphone", true]
+      }
+    },
+    "export-without-mic": {
+      "type": "bool",
+      "name": "Save Version Without Microphone",
+      "description": "Export a clean video without the microphone track.",
+      "default": true
+    },
+    "output-folder": {
+      "type": "folder",
+      "name": "Destination Folder",
+      "description": "Folder for future exported recordings.",
+      "default": "{mod_save_dir}/recordings"
     }
   }
 }
