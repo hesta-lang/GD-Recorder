@@ -90,9 +90,7 @@
         "slider": true,
         "slider-step": 0.05
       },
-      "enable-if": {
-        "==": ["audio-cleaner", true]
-      }
+      "enable-if": "audio-cleaner"
     },
     "output-title": {
       "type": "title",
@@ -103,9 +101,7 @@
       "name": "Save Version With Microphone",
       "description": "Export a video with the microphone track.",
       "default": true,
-      "enable-if": {
-        "==": ["microphone", true]
-      }
+      "enable-if": "microphone"
     },
     "export-without-mic": {
       "type": "bool",
