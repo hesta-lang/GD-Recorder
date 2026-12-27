@@ -2,13 +2,19 @@
 
 GD-Recorder is a Geometry Dash / Geode mod designed to record real gameplay faithfully. It must not change physics, inputs, hitboxes, level visibility, or the result of a run.
 
-## Current status — 0.1.0 foundation
+## Current status — 0.2.0 configuration foundation
 
-This initial increment adds project metadata, CMake configuration, an Android ARM64 CI workflow, and a PauseLayer hook. The hook attempts to clone the stock Resume icon for a separate recorder entry. If the expected Resume node is not found, it logs a warning rather than inserting a substitute icon.
+This release adds a pause-menu entry that opens the mod's persistent settings panel. The entry reuses the stock Resume button texture, leaves the original Resume button intact, and never starts recording automatically.
 
-The pause-menu entry currently opens a status notice. It is not a functional recorder yet: frame capture, encoding, audio routing, microphone capture, and MP4 export remain unimplemented.
+The settings panel now stores the planned configuration between sessions:
 
-## Planned modules
+- **Video:** resolution, target FPS, bitrate, and hardware encoding preference.
+- **Audio:** Game audio or Jukebox source, microphone capture, Audio Cleaner, and cleanup intensity.
+- **Output:** export with microphone, export without microphone, and destination folder.
+
+**Important:** this is still not a functional video recorder. The capture engine, hardware encoder, independent audio routing, microphone capture, and MP4 export are not implemented. There is no Start Recording action in this build. The settings are saved for the later recording backend and do not currently change gameplay or audio.
+
+## Planned implementation
 
 1. CaptureEngine: capture actual rendered frames without changing gameplay.
 2. Encoder: hardware video encoding where supported.
@@ -26,4 +32,4 @@ No speed manipulation, hidden obstacles, input automation, hitbox or physics cha
 
 GitHub Actions builds the Android ARM64 package using the official Geode build action. The workflow does not modify the Geometry Dash APK.
 
-Initial target: Geometry Dash 2.2091, Android ARM64, Geode. Other versions and architectures are not claimed as supported yet.
+Target declared by this project: Geometry Dash 2.2091, Android ARM64, Geode 6.2.0. The workflow build must pass before the package is considered installable, and runtime behavior still requires device testing.
