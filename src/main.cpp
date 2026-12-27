@@ -67,18 +67,12 @@ protected:
     CCNode* m_pageContent = nullptr;
     std::vector<RecorderOption> m_activeOptions;
 
-    bool setup() override {
+    bool init() {
+        if (!Popup::init(440.f, 300.f))
+            return false;
+
         this->setTitle("GD-Recorder");
-
-        auto win = CCDirector::sharedDirector()->getWinSize();
-
-        auto panel = CCScale9Sprite::create("GJ_square01.png");
-        if (!panel) return false;
-        panel->setContentSize({win.width * 0.78f, win.height * 0.68f});
-        panel->setPosition(win / 2.f);
-        panel->setColor({70, 70, 70});
-        panel->setOpacity(235);
-        this->addChild(panel, -1);
+        auto win = m_mainLayer->getContentSize();
 
         auto subtitle = CCLabelBMFont::create(
             "Recorder Preferences",
@@ -87,13 +81,13 @@ protected:
         if (subtitle) {
             subtitle->setScale(0.48f);
             subtitle->setPosition({win.width / 2.f, win.height / 2.f + 104.f});
-            this->addChild(subtitle);
+            m_mainLayer->addChild(subtitle);
         }
 
         auto tabs = CCMenu::create();
         tabs->setPosition(CCPointZero);
         tabs->setID("gd-recorder-tabs");
-        this->addChild(tabs, 5);
+        m_mainLayer->addChild(tabs, 5);
 
         float tabX = win.width / 2.f - 143.f;
         float tabY = win.height / 2.f + 65.f;
@@ -133,7 +127,7 @@ protected:
         auto win = CCDirector::sharedDirector()->getWinSize();
         m_pageContent = CCNode::create();
         m_pageContent->setID("gd-recorder-page-content");
-        this->addChild(m_pageContent, 4);
+        m_mainLayer->addChild(m_pageContent, 4);
 
         auto heading = CCLabelBMFont::create(kPageNames[page], "goldFont.fnt");
         if (heading) {
@@ -223,7 +217,7 @@ protected:
 public:
     static RecorderPopup* create() {
         auto ret = new RecorderPopup();
-        if (ret && ret->init(440.f, 300.f)) {
+        if (ret && ret->init()) {
             ret->autorelease();
             return ret;
         }
