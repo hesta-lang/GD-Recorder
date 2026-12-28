@@ -61,19 +61,11 @@ char const* const kPageNames[] = {
 };
 
 void addPanel(CCNode* parent, CCPoint position, CCSize size, ccColor4B color, int z = 0) {
-    // Use a 9-slice rounded sprite so corners keep their radius at every size.
-    auto panel = CCScale9Sprite::create("square02_001.png");
-    if (!panel) {
-        auto fallback = CCLayerColor::create(color, size.width, size.height);
-        if (!fallback) return;
-        fallback->setAnchorPoint({0.f, 0.f});
-        fallback->setPosition(position);
-        parent->addChild(fallback, z);
-        return;
-    }
-    panel->setContentSize(size);
-    panel->setColor(ccc3(color.r, color.g, color.b));
-    panel->setOpacity(color.a);
+    // Solid color layer: unlike the previous dark scale-9 texture, this keeps
+    // the requested fill color. The popup's own frame supplies the rounded
+    // outer corners, while these are intentionally flat inset surfaces.
+    auto panel = CCLayerColor::create(color, size.width, size.height);
+    if (!panel) return;
     panel->setAnchorPoint({0.f, 0.f});
     panel->setPosition(position);
     parent->addChild(panel, z);
@@ -106,14 +98,14 @@ protected:
         auto size = m_mainLayer->getContentSize();
 
         // Cover the default blue interior while leaving Popup's outer frame intact.
-        addPanel(m_mainLayer, {0.f, 0.f}, size, ccc4(38, 35, 59, 255), 0);
+        addPanel(m_mainLayer, {4.f, 4.f}, {size.width - 8.f, size.height - 8.f}, ccc4(38, 35, 59, 255), 0);
         addPanel(m_mainLayer, {10.f, 10.f}, {380.f, 163.f}, ccc4(34, 31, 52, 255), 1);
         addPanel(m_mainLayer, {14.f, 14.f}, {108.f, 155.f}, ccc4(29, 27, 46, 255), 2);
         addPanel(m_mainLayer, {125.f, 14.f}, {261.f, 155.f}, ccc4(31, 29, 49, 255), 2);
-        addPanel(m_mainLayer, {14.f, 175.f}, {372.f, 19.f}, ccc4(27, 25, 43, 255), 2);
-        addPanel(m_mainLayer, {14.f, 172.f}, {372.f, 3.f}, ccc4(222, 83, 130, 255), 3);
+        addPanel(m_mainLayer, {14.f, 158.f}, {372.f, 19.f}, ccc4(27, 25, 43, 255), 2);
+        addPanel(m_mainLayer, {14.f, 155.f}, {372.f, 3.f}, ccc4(222, 83, 130, 255), 3);
 
-        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {200.f, 184.f}, 0.36f, "bigFont.fnt", ccc3(193, 183, 210), 5);
+        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {200.f, 167.f}, 0.36f, "bigFont.fnt", ccc3(193, 183, 210), 5);
 
         this->showPage(0);
         return true;
@@ -164,7 +156,7 @@ protected:
             button->setAnchorPoint({0.5f, 0.5f});
             button->setTag(i);
             button->setPosition({
-                firstCenterX + static_cast<float>(i) * slotStep, 220.f
+                firstCenterX + static_cast<float>(i) * slotStep, 202.f
             });
             m_tabMenu->addChild(button);
         }
