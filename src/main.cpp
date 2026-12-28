@@ -142,9 +142,14 @@ protected:
                 ccc4(0, 0, 0, 0), hitboxWidth, hitboxHeight
             );
             if (!hitbox) continue;
+            // CCMenuItemSpriteExtra positions its sprite around the menu-item
+            // anchor. Explicitly center the layer to avoid the old bottom-left
+            // anchor shifting the visible label away from its touch target.
+            hitbox->setAnchorPoint({0.5f, 0.5f});
 
             auto label = CCLabelBMFont::create(kPageNames[i], "bigFont.fnt");
             if (!label) continue;
+            label->setAnchorPoint({0.5f, 0.5f});
             label->setScale(0.40f);
             label->setColor(i == m_activePage
                 ? ccc3(255, 111, 157)
@@ -156,6 +161,7 @@ protected:
                 hitbox, this, menu_selector(RecorderPopup::onTab)
             );
             if (!button) continue;
+            button->setAnchorPoint({0.5f, 0.5f});
             button->setTag(i);
             button->setPosition({
                 firstCenterX + static_cast<float>(i) * slotStep, 220.f
