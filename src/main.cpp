@@ -59,6 +59,24 @@ std::vector<std::vector<RecorderOption>> const& getOptionPages() {
 char const* const kPageNames[] = {
     "General", "Video", "Audio", "Export", "Clips", "Library", "Device"
 };
+
+void addPanel(CCNode* parent, CCPoint position, CCSize size, ccColor4B color) {
+    auto panel = CCLayerColor::create(color, size.width, size.height);
+    if (!panel) return;
+    panel->setAnchorPoint({0.f, 0.f});
+    panel->setPosition(position);
+    parent->addChild(panel);
+}
+
+void addLabel(CCNode* parent, char const* value, CCPoint position, float scale,
+              char const* font = "chatFont.fnt", ccColor3B color = ccc3(255, 255, 255)) {
+    auto label = CCLabelBMFont::create(value, font);
+    if (!label) return;
+    label->setColor(color);
+    label->setScale(scale);
+    label->setPosition(position);
+    parent->addChild(label);
+}
 }
 
 class RecorderPopup final : public Popup {
@@ -68,44 +86,37 @@ protected:
     std::vector<RecorderOption> m_activeOptions;
 
     bool init() {
-        if (!Popup::init(440.f, 300.f))
-            return false;
+        if (!Popup::init(500.f, 330.f)) return false;
 
         this->setTitle("GD-Recorder");
-        auto win = m_mainLayer->getContentSize();
+        auto size = m_mainLayer->getContentSize();
 
-        auto subtitle = CCLabelBMFont::create(
-            "Recorder Preferences",
-            "goldFont.fnt"
-        );
-        if (subtitle) {
-            subtitle->setScale(0.48f);
-            subtitle->setPosition({win.width / 2.f, win.height / 2.f + 104.f});
-            m_mainLayer->addChild(subtitle);
-        }
+        // Jade Counter-inspired layout: top tabs, status strip and two content columns.
+        addPanel(m_mainLayer, {15.f, 17.f}, {470.f, 205.f}, ccc4(45, 45, 45, 255));
+        addPanel(m_mainLayer, {19.f, 21.f}, {143.f, 197.f}, ccc4(39, 39, 39, 255));
+        addPanel(m_mainLayer, {168.f, 21.f}, {313.f, 197.f}, ccc4(39, 39, 39, 255));
+        addPanel(m_mainLayer, {19.f, 224.f}, {462.f, 25.f}, ccc4(35, 35, 35, 255));
+
+        addLabel(m_mainLayer, "GD-RECORDER", {size.width / 2.f, 283.f}, 0.62f, "goldFont.fnt");
+        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {250.f, 236.f}, 0.38f, "chatFont.fnt", ccc3(190, 190, 190));
 
         auto tabs = CCMenu::create();
         tabs->setPosition(CCPointZero);
         tabs->setID("gd-recorder-tabs");
         m_mainLayer->addChild(tabs, 5);
 
-        float tabX = win.width / 2.f - 143.f;
-        float tabY = win.height / 2.f + 65.f;
         for (int i = 0; i < 7; ++i) {
             auto sprite = ButtonSprite::create(
-                kPageNames[i],
-                "bigFont.fnt",
-                "GJ_button_04.png",
-                0.55f
+                kPageNames[i], "bigFont.fnt",
+                i == 0 ? "GJ_button_06.png" : "GJ_button_04.png",
+                0.48f
             );
             if (!sprite) continue;
             auto button = CCMenuItemSpriteExtra::create(
-                sprite,
-                this,
-                menu_selector(RecorderPopup::onTab)
+                sprite, this, menu_selector(RecorderPopup::onTab)
             );
             button->setTag(i);
-            button->setPosition({tabX, tabY - static_cast<float>(i) * 31.f});
+            button->setPosition({43.f + static_cast<float>(i) * 69.f, 264.f});
             tabs->addChild(button);
         }
 
@@ -124,87 +135,73 @@ protected:
             m_pageContent = nullptr;
         }
 
-        auto win = CCDirector::sharedDirector()->getWinSize();
         m_pageContent = CCNode::create();
         m_pageContent->setID("gd-recorder-page-content");
         m_mainLayer->addChild(m_pageContent, 4);
 
-        auto heading = CCLabelBMFont::create(kPageNames[page], "goldFont.fnt");
-        if (heading) {
-            heading->setScale(0.62f);
-            heading->setPosition({win.width / 2.f + 63.f, win.height / 2.f + 67.f});
-            m_pageContent->addChild(heading);
-        }
+        // Left column: selected category and honest feature status.
+        addLabel(m_pageContent, kPageNames[page], {90.f, 193.f}, 0.58f, "goldFont.fnt");
+        addLabel(m_pageContent, "SETTINGS", {90.f, 163.f}, 0.40f, "chatFont.fnt", ccc3(150, 220, 200));
+        addLabel(m_pageContent, "Preferences are saved", {90.f, 129.f}, 0.34f);
+        addLabel(m_pageContent, "locally on this device.", {90.f, 113.f}, 0.34f);
+        addLabel(m_pageContent, "Recording engine:", {90.f, 76.f}, 0.36f);
+        addLabel(m_pageContent, "Not available yet", {90.f, 58.f}, 0.38f, "chatFont.fnt", ccc3(245, 190, 100));
 
         auto menu = CCMenu::create();
         menu->setPosition(CCPointZero);
         m_pageContent->addChild(menu);
 
-        float const startY = win.height / 2.f + 34.f;
+        float const startY = 190.f;
         for (int i = 0; i < static_cast<int>(m_activeOptions.size()); ++i) {
             auto const& option = m_activeOptions[i];
-            float y = startY - static_cast<float>(i) * 34.f;
+            float const y = startY - static_cast<float>(i) * 36.f;
+
+            if (i % 2 == 0) {
+                auto row = CCLayerColor::create(ccc4(48, 48, 48, 255), 300.f, 32.f);
+                if (row) {
+                    row->setAnchorPoint({0.f, 0.f});
+                    row->setPosition({174.f, y - 16.f});
+                    m_pageContent->addChild(row);
+                }
+            }
 
             auto label = CCLabelBMFont::create(option.label, "chatFont.fnt");
             if (label) {
                 label->setAnchorPoint({0.f, 0.5f});
-                label->setScale(0.52f);
-                label->setPosition({win.width / 2.f - 37.f, y});
+                label->setScale(0.42f);
+                label->setPosition({183.f, y});
                 m_pageContent->addChild(label);
             }
 
-            auto current = Mod::get()->getSavedValue<std::string>(
-                option.key,
-                option.values.front()
-            );
+            auto current = Mod::get()->getSavedValue<std::string>(option.key, option.values.front());
             auto valueSprite = ButtonSprite::create(
-                current.c_str(),
-                "bigFont.fnt",
-                "GJ_button_01.png",
-                0.48f
+                current.c_str(), "bigFont.fnt", "GJ_button_01.png", 0.42f
             );
             if (!valueSprite) continue;
 
             auto valueButton = CCMenuItemSpriteExtra::create(
-                valueSprite,
-                this,
-                menu_selector(RecorderPopup::onOption)
+                valueSprite, this, menu_selector(RecorderPopup::onOption)
             );
             valueButton->setTag(i);
-            valueButton->setPosition({win.width / 2.f + 126.f, y});
+            valueButton->setPosition({430.f, y});
             menu->addChild(valueButton);
         }
 
-        auto hint = CCLabelBMFont::create(
-            "Tap a value to cycle through options",
-            "chatFont.fnt"
-        );
-        if (hint) {
-            hint->setScale(0.38f);
-            hint->setOpacity(170);
-            hint->setPosition({win.width / 2.f + 62.f, win.height / 2.f - 105.f});
-            m_pageContent->addChild(hint);
-        }
+        addLabel(m_pageContent, "Tap a value to change it", {324.f, 34.f}, 0.34f, "chatFont.fnt", ccc3(175, 175, 175));
     }
 
     void onTab(CCObject* sender) {
-        auto item = static_cast<CCNode*>(sender);
-        this->showPage(item->getTag());
+        this->showPage(static_cast<CCNode*>(sender)->getTag());
     }
 
     void onOption(CCObject* sender) {
-        auto item = static_cast<CCNode*>(sender);
-        int index = item->getTag();
+        int index = static_cast<CCNode*>(sender)->getTag();
         if (index < 0 || index >= static_cast<int>(m_activeOptions.size())) return;
 
         auto const& option = m_activeOptions[index];
         if (option.values.empty()) return;
 
-        auto current = Mod::get()->getSavedValue<std::string>(
-            option.key,
-            option.values.front()
-        );
-
+        auto current = Mod::get()->getSavedValue<std::string>(option.key, option.values.front());
         auto it = std::find(option.values.begin(), option.values.end(), current);
         size_t next = it == option.values.end()
             ? 0
@@ -230,63 +227,66 @@ class $modify(GDRecorderPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        if (this->getChildByID("gd-recorder-button")) return;
-
-        auto square = CCLayerColor::create(
-            ccc4(255, 255, 255, 255),
-            24.f,
-            24.f
-        );
-        if (!square) {
-            log::error("[GD-Recorder] Failed to create placeholder square");
+        auto mainLayer = this->getChildByType<CCLayer>(0);
+        if (!mainLayer) {
+            log::error("[GD-Recorder] PauseLayer main layer not found");
             return;
         }
 
+        // The first CCMenu is created by PauseLayer::customSetup for its native controls.
+        auto menu = mainLayer->getChildByType<CCMenu>(0);
+        if (!menu) {
+            log::error("[GD-Recorder] Native pause menu not found");
+            return;
+        }
+        if (menu->getChildByID("gd-recorder-button")) return;
+
+        auto square = CCLayerColor::create(ccc4(255, 255, 255, 255), 24.f, 24.f);
+        if (!square) return;
+
         auto button = CCMenuItemSpriteExtra::create(
-            square,
-            this,
-            menu_selector(GDRecorderPauseLayer::onGDRecorder)
+            square, this, menu_selector(GDRecorderPauseLayer::onGDRecorder)
         );
         if (!button) return;
         button->setID("gd-recorder-button");
 
-        // In Geometry Dash 2.2091, Node IDs are attached to PauseLayer's
-        // "main-layer", not to PauseLayer itself. Resolve that container first.
-        CCNode* mainLayer = this->getChildByID("main-layer");
-        if (!mainLayer) {
-            // Keep the button usable even when geode.node-ids is not installed.
-            mainLayer = this->getChildByType<CCLayer>(0);
-        }
-        if (!mainLayer) {
-            log::error("[GD-Recorder] Could not resolve PauseLayer main layer");
-            return;
-        }
-
-        CCMenu* menu = typeinfo_cast<CCMenu*>(mainLayer->getChildByID("right-button-menu"));
-        if (!menu) menu = typeinfo_cast<CCMenu*>(mainLayer->getChildByID("left-button-menu"));
-        if (!menu) menu = typeinfo_cast<CCMenu*>(mainLayer->getChildByID("center-button-menu"));
-
-        if (menu) {
-            menu->addChild(button);
-            menu->updateLayout();
-            log::info("[GD-Recorder] Placeholder inserted into vanilla pause menu");
-            return;
+        // Preserve the menu's own layout. If it has no layout manager, append
+        // after the existing controls using their measured positions.
+        float minX = 0.f, maxX = 0.f, minY = 0.f, maxY = 0.f;
+        bool hasItems = false;
+        for (auto child : CCArrayExt<CCNode*>(menu->getChildren())) {
+            if (child == button) continue;
+            auto pos = child->getPosition();
+            if (!hasItems) {
+                minX = maxX = pos.x;
+                minY = maxY = pos.y;
+                hasItems = true;
+            } else {
+                minX = std::min(minX, pos.x);
+                maxX = std::max(maxX, pos.x);
+                minY = std::min(minY, pos.y);
+                maxY = std::max(maxY, pos.y);
+            }
         }
 
-        // Node IDs may not be available. Create a small menu in the same
-        // right-side area used by the vanilla pause-menu controls.
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
-        auto fallbackMenu = CCMenu::create();
-        fallbackMenu->setID("gd-recorder-fallback-menu");
-        fallbackMenu->setPosition({winSize.width - 36.f, winSize.height / 2.f});
-        fallbackMenu->addChild(button);
-        mainLayer->addChild(fallbackMenu, 20);
-        log::warn("[GD-Recorder] Vanilla menu IDs unavailable; using right-side fallback position");
+        menu->addChild(button);
+        if (hasItems) {
+            if ((maxX - minX) >= (maxY - minY)) {
+                button->setPosition({maxX + 34.f, (minY + maxY) / 2.f});
+            } else {
+                button->setPosition({(minX + maxX) / 2.f, minY - 34.f});
+            }
+        }
+        menu->updateLayout();
+        log::info("[GD-Recorder] Button attached to the native pause menu");
+
     }
 
     void onGDRecorder(CCObject*) {
+        log::info("[GD-Recorder] Pause button pressed");
         auto popup = RecorderPopup::create();
         if (!popup) {
+            log::error("[GD-Recorder] Popup creation failed");
             FLAlertLayer::create("GD-Recorder", "Could not create the recorder panel.", "OK")->show();
             return;
         }
