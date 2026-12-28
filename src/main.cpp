@@ -60,14 +60,23 @@ char const* const kPageNames[] = {
     "General", "Video", "Audio", "Export", "Clips", "Library", "Device"
 };
 
-void addPanel(CCNode* parent, CCPoint position, CCSize size, ccColor4B color, int z = 0) {
-    // Solid color layer: unlike the previous dark scale-9 texture, this keeps
-    // the requested fill color. The popup's own frame supplies the rounded
-    // outer corners, while these are intentionally flat inset surfaces.
-    auto panel = CCLayerColor::create(color, size.width, size.height);
-    if (!panel) return;
-    panel->setAnchorPoint({0.f, 0.f});
-    panel->setPosition(position);
+void addPanel(CCNode* parent, CCPoint position, CCSize size, int z = 0) {
+    // Reuse Geometry Dash's own 9-slice panel texture. Do not tint it:
+    // texture packs can replace/recolor GJ_square01.png and the recorder
+    // inherits that appearance instead of forcing a hard-coded palette.
+    auto panel = CCScale9Sprite::create(
+        "GJ_square01.png", CCRect(0.f, 0.f, 80.f, 80.f)
+    );
+    if (!panel) {
+        log::warn("[GD-Recorder] GJ_square01.png unavailable; skipping panel surface");
+        return;
+    }
+    panel->setContentSize(size);
+    panel->setAnchorPoint({0.5f, 0.5f});
+    panel->setPosition({
+        position.x + size.width * 0.5f,
+        position.y + size.height * 0.5f
+    });
     parent->addChild(panel, z);
 }
 
@@ -98,14 +107,14 @@ protected:
         auto size = m_mainLayer->getContentSize();
 
         // Cover the default blue interior while leaving Popup's outer frame intact.
-        addPanel(m_mainLayer, {4.f, 4.f}, {size.width - 8.f, size.height - 8.f}, ccc4(38, 35, 59, 255), 0);
-        addPanel(m_mainLayer, {10.f, 10.f}, {380.f, 163.f}, ccc4(34, 31, 52, 255), 1);
-        addPanel(m_mainLayer, {14.f, 14.f}, {108.f, 155.f}, ccc4(29, 27, 46, 255), 2);
-        addPanel(m_mainLayer, {125.f, 14.f}, {261.f, 155.f}, ccc4(31, 29, 49, 255), 2);
-        addPanel(m_mainLayer, {14.f, 158.f}, {372.f, 19.f}, ccc4(27, 25, 43, 255), 2);
-        addPanel(m_mainLayer, {14.f, 155.f}, {372.f, 3.f}, ccc4(222, 83, 130, 255), 3);
+        addPanel(m_mainLayer, {4.f, 4.f}, {size.width - 8.f, size.height - 8.f}, 0);
+        addPanel(m_mainLayer, {10.f, 10.f}, {380.f, 163.f}, 1);
+        addPanel(m_mainLayer, {14.f, 14.f}, {108.f, 155.f}, 2);
+        addPanel(m_mainLayer, {125.f, 14.f}, {261.f, 155.f}, 2);
+        addPanel(m_mainLayer, {14.f, 158.f}, {372.f, 19.f}, 2);
+        addPanel(m_mainLayer, {14.f, 155.f}, {372.f, 3.f}, 3);
 
-        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {200.f, 167.f}, 0.36f, "bigFont.fnt", ccc3(193, 183, 210), 5);
+        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {200.f, 167.f}, 0.36f, "bigFont.fnt", ccc3(255, 255, 255), 5);
 
         this->showPage(0);
         return true;
@@ -143,9 +152,8 @@ protected:
             if (!label) continue;
             label->setAnchorPoint({0.5f, 0.5f});
             label->setScale(0.40f);
-            label->setColor(i == m_activePage
-                ? ccc3(255, 111, 157)
-                : ccc3(235, 235, 245));
+            label->setColor(ccc3(255, 255, 255));
+            label->setOpacity(i == m_activePage ? 255 : 190);
             label->setPosition({hitboxWidth / 2.f, hitboxHeight / 2.f});
             hitbox->addChild(label);
 
@@ -180,11 +188,11 @@ protected:
 
         // Left information column.
         addLabel(m_pageContent, kPageNames[page], {68.f, 136.f}, 0.46f, "goldFont.fnt", ccc3(255, 255, 255));
-        addLabel(m_pageContent, "OPTIONS", {68.f, 113.f}, 0.40f, "bigFont.fnt", ccc3(235, 119, 157));
+        addLabel(m_pageContent, "OPTIONS", {68.f, 113.f}, 0.40f, "bigFont.fnt");
         addLabel(m_pageContent, "Changes are stored", {68.f, 87.f}, 0.40f, "bigFont.fnt");
         addLabel(m_pageContent, "on this device.", {68.f, 71.f}, 0.40f, "bigFont.fnt");
-        addLabel(m_pageContent, "Recorder status", {68.f, 47.f}, 0.40f, "bigFont.fnt", ccc3(193, 183, 210));
-        addLabel(m_pageContent, "UI preview only", {68.f, 30.f}, 0.40f, "bigFont.fnt", ccc3(238, 190, 105));
+        addLabel(m_pageContent, "Recorder status", {68.f, 47.f}, 0.40f, "bigFont.fnt");
+        addLabel(m_pageContent, "UI preview only", {68.f, 30.f}, 0.40f, "bigFont.fnt");
 
         // Draw all row backgrounds and labels before adding the interactive menu.
         // This prevents row layers from covering the value buttons.
@@ -195,7 +203,7 @@ protected:
             float const y = startY - static_cast<float>(i) * rowHeight;
 
             if (i % 2 == 0) {
-                addPanel(m_pageContent, {131.f, y - 12.f}, {241.f, 26.f}, ccc4(43, 40, 64, 255), 0);
+                addPanel(m_pageContent, {131.f, y - 12.f}, {241.f, 26.f}, 0);
             }
 
             auto label = CCLabelBMFont::create(option.label, "bigFont.fnt");
@@ -220,7 +228,7 @@ protected:
                 auto valueLabel = CCLabelBMFont::create(current.c_str(), "bigFont.fnt");
                 if (!valueLabel) continue;
                 valueLabel->setScale(0.42f);
-                valueLabel->setColor(ccc3(255, 151, 190));
+                valueLabel->setColor(ccc3(255, 255, 255));
 
                 auto valueButton = CCMenuItemLabel::create(
                     valueLabel, this, menu_selector(RecorderPopup::onOption)
