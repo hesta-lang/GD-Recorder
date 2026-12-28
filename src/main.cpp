@@ -61,8 +61,19 @@ char const* const kPageNames[] = {
 };
 
 void addPanel(CCNode* parent, CCPoint position, CCSize size, ccColor4B color, int z = 0) {
-    auto panel = CCLayerColor::create(color, size.width, size.height);
-    if (!panel) return;
+    // Use a 9-slice rounded sprite so corners keep their radius at every size.
+    auto panel = CCScale9Sprite::create("square02_001.png");
+    if (!panel) {
+        auto fallback = CCLayerColor::create(color, size.width, size.height);
+        if (!fallback) return;
+        fallback->setAnchorPoint({0.f, 0.f});
+        fallback->setPosition(position);
+        parent->addChild(fallback, z);
+        return;
+    }
+    panel->setContentSize(size);
+    panel->setColor(ccc3(color.r, color.g, color.b));
+    panel->setOpacity(color.a);
     panel->setAnchorPoint({0.f, 0.f});
     panel->setPosition(position);
     parent->addChild(panel, z);
@@ -119,18 +130,36 @@ protected:
         m_tabMenu->setPosition(CCPointZero);
         m_tabMenu->setID("gd-recorder-tabs");
 
-        // Equal-width slots keep all seven categories inside the popup.
-        constexpr float firstX = 26.f;
-        constexpr float stepX = 58.f;
+        // Every category receives its own fixed, non-overlapping touch target.
+        // Labels are children of the hitbox, so their font width cannot change
+        // the clickable area or make adjacent categories steal each other's taps.
+        constexpr float firstCenterX = 39.f;
+        constexpr float slotStep = 53.67f;
+        constexpr float hitboxWidth = 50.f;
+        constexpr float hitboxHeight = 36.f;
         for (int i = 0; i < 7; ++i) {
-            auto tabLabel = CCLabelBMFont::create(kPageNames[i], "bigFont.fnt");
-            if (!tabLabel) continue;
-            tabLabel->setScale(0.40f);
-            tabLabel->setColor(i == m_activePage ? ccc3(255, 111, 157) : ccc3(235, 235, 245));
-            auto button = CCMenuItemLabel::create(tabLabel, this, menu_selector(RecorderPopup::onTab));
+            auto hitbox = CCLayerColor::create(
+                ccc4(0, 0, 0, 0), hitboxWidth, hitboxHeight
+            );
+            if (!hitbox) continue;
+
+            auto label = CCLabelBMFont::create(kPageNames[i], "bigFont.fnt");
+            if (!label) continue;
+            label->setScale(0.40f);
+            label->setColor(i == m_activePage
+                ? ccc3(255, 111, 157)
+                : ccc3(235, 235, 245));
+            label->setPosition({hitboxWidth / 2.f, hitboxHeight / 2.f});
+            hitbox->addChild(label);
+
+            auto button = CCMenuItemSpriteExtra::create(
+                hitbox, this, menu_selector(RecorderPopup::onTab)
+            );
             if (!button) continue;
             button->setTag(i);
-            button->setPosition({firstX + static_cast<float>(i) * stepX, 220.f});
+            button->setPosition({
+                firstCenterX + static_cast<float>(i) * slotStep, 220.f
+            });
             m_tabMenu->addChild(button);
         }
         m_mainLayer->addChild(m_tabMenu, 20);
