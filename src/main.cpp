@@ -130,7 +130,7 @@ protected:
             auto button = CCMenuItemLabel::create(tabLabel, this, menu_selector(RecorderPopup::onTab));
             if (!button) continue;
             button->setTag(i);
-            button->setPosition({firstX + static_cast<float>(i) * stepX, 203.f});
+            button->setPosition({firstX + static_cast<float>(i) * stepX, 220.f});
             m_tabMenu->addChild(button);
         }
         m_mainLayer->addChild(m_tabMenu, 20);
@@ -200,7 +200,7 @@ protected:
                 );
                 if (!valueButton) continue;
                 valueButton->setTag(i);
-                valueButton->setPosition({340.f, startY - static_cast<float>(i) * rowHeight});
+                valueButton->setPosition({340.f, startY - static_cast<float>(i) * rowHeight + 10.f});
                 controls->addChild(valueButton);
             }
             // Higher z-order than every row and text label.
