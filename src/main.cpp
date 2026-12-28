@@ -87,7 +87,7 @@ protected:
     std::vector<RecorderOption> m_activeOptions;
 
     bool init() {
-        if (!Popup::init(500.f, 330.f)) return false;
+        if (!Popup::init(460.f, 300.f)) return false;
 
         // Keep the native Popup title only. A second custom title caused the
         // duplicated heading visible in the previous build.
@@ -96,17 +96,13 @@ protected:
 
         // Cover the default blue interior while leaving Popup's outer frame intact.
         addPanel(m_mainLayer, {0.f, 0.f}, size, ccc4(38, 35, 59, 255), 0);
-        addPanel(m_mainLayer, {13.f, 14.f}, {474.f, 205.f}, ccc4(34, 31, 52, 255), 1);
-        addPanel(m_mainLayer, {17.f, 18.f}, {136.f, 197.f}, ccc4(29, 27, 46, 255), 2);
-        addPanel(m_mainLayer, {157.f, 18.f}, {326.f, 197.f}, ccc4(31, 29, 49, 255), 2);
-        addPanel(m_mainLayer, {17.f, 220.f}, {466.f, 24.f}, ccc4(27, 25, 43, 255), 2);
-        addPanel(m_mainLayer, {17.f, 217.f}, {466.f, 3.f}, ccc4(222, 83, 130, 255), 3);
+        addPanel(m_mainLayer, {12.f, 12.f}, {436.f, 187.f}, ccc4(34, 31, 52, 255), 1);
+        addPanel(m_mainLayer, {16.f, 16.f}, {124.f, 179.f}, ccc4(29, 27, 46, 255), 2);
+        addPanel(m_mainLayer, {144.f, 16.f}, {300.f, 179.f}, ccc4(31, 29, 49, 255), 2);
+        addPanel(m_mainLayer, {16.f, 201.f}, {428.f, 22.f}, ccc4(27, 25, 43, 255), 2);
+        addPanel(m_mainLayer, {16.f, 198.f}, {428.f, 3.f}, ccc4(222, 83, 130, 255), 3);
 
-        addLabel(m_mainLayer, "SETTINGS", {85.f, 190.f}, 0.42f, "bigFont.fnt", ccc3(235, 119, 157), 5);
-        addLabel(m_mainLayer, "Preferences are saved", {85.f, 133.f}, 0.34f);
-        addLabel(m_mainLayer, "locally on this device.", {85.f, 117.f}, 0.34f);
-        addLabel(m_mainLayer, "Recording engine:", {85.f, 78.f}, 0.34f);
-        addLabel(m_mainLayer, "Not available yet", {85.f, 60.f}, 0.36f, "chatFont.fnt", ccc3(238, 190, 105));
+        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {230.f, 211.f}, 0.39f, "bigFont.fnt", ccc3(193, 183, 210), 5);
         addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {250.f, 232.f}, 0.34f, "bigFont.fnt", ccc3(193, 183, 210), 5);
 
         this->showPage(0);
@@ -125,21 +121,17 @@ protected:
         m_tabMenu->setID("gd-recorder-tabs");
 
         // Equal-width slots keep all seven categories inside the popup.
-        constexpr float firstX = 39.f;
-        constexpr float stepX = 70.3f;
+        constexpr float firstX = 31.f;
+        constexpr float stepX = 66.3f;
         for (int i = 0; i < 7; ++i) {
-            auto sprite = ButtonSprite::create(
-                kPageNames[i], "bigFont.fnt",
-                i == m_activePage ? "GJ_button_06.png" : "GJ_button_04.png",
-                0.34f
-            );
-            if (!sprite) continue;
-            auto button = CCMenuItemSpriteExtra::create(
-                sprite, this, menu_selector(RecorderPopup::onTab)
-            );
+            auto tabLabel = CCLabelBMFont::create(kPageNames[i], "bigFont.fnt");
+            if (!tabLabel) continue;
+            tabLabel->setScale(0.46f);
+            tabLabel->setColor(i == m_activePage ? ccc3(255, 111, 157) : ccc3(235, 235, 245));
+            auto button = CCMenuItemLabel::create(tabLabel, this, menu_selector(RecorderPopup::onTab));
             if (!button) continue;
             button->setTag(i);
-            button->setPosition({firstX + static_cast<float>(i) * stepX, 264.f});
+            button->setPosition({firstX + static_cast<float>(i) * stepX, 240.f});
             m_tabMenu->addChild(button);
         }
         m_mainLayer->addChild(m_tabMenu, 20);
@@ -161,30 +153,30 @@ protected:
         m_mainLayer->addChild(m_pageContent, 5);
 
         // Left information column.
-        addLabel(m_pageContent, kPageNames[page], {86.f, 181.f}, 0.52f, "goldFont.fnt", ccc3(255, 255, 255));
-        addLabel(m_pageContent, "OPTIONS", {86.f, 151.f}, 0.38f, "bigFont.fnt", ccc3(235, 119, 157));
-        addLabel(m_pageContent, "Changes are stored", {86.f, 119.f}, 0.31f);
-        addLabel(m_pageContent, "on this device.", {86.f, 103.f}, 0.31f);
-        addLabel(m_pageContent, "Recorder status", {86.f, 69.f}, 0.34f, "bigFont.fnt", ccc3(193, 183, 210));
-        addLabel(m_pageContent, "UI preview only", {86.f, 51.f}, 0.34f, "bigFont.fnt", ccc3(238, 190, 105));
+        addLabel(m_pageContent, kPageNames[page], {78.f, 157.f}, 0.48f, "goldFont.fnt", ccc3(255, 255, 255));
+        addLabel(m_pageContent, "OPTIONS", {78.f, 132.f}, 0.44f, "goldFont.fnt", ccc3(235, 119, 157));
+        addLabel(m_pageContent, "Changes are stored", {78.f, 101.f}, 0.37f, "bigFont.fnt");
+        addLabel(m_pageContent, "on this device.", {78.f, 83.f}, 0.37f, "bigFont.fnt");
+        addLabel(m_pageContent, "Recorder status", {78.f, 55.f}, 0.38f, "bigFont.fnt", ccc3(193, 183, 210));
+        addLabel(m_pageContent, "UI preview only", {78.f, 36.f}, 0.38f, "bigFont.fnt", ccc3(238, 190, 105));
 
         // Draw all row backgrounds and labels before adding the interactive menu.
         // This prevents row layers from covering the value buttons.
-        float const startY = 184.f;
-        constexpr float rowHeight = 42.f;
+        float const startY = 166.f;
+        constexpr float rowHeight = 38.f;
         for (int i = 0; i < static_cast<int>(m_activeOptions.size()); ++i) {
             auto const& option = m_activeOptions[i];
             float const y = startY - static_cast<float>(i) * rowHeight;
 
             if (i % 2 == 0) {
-                addPanel(m_pageContent, {165.f, y - 17.f}, {310.f, 35.f}, ccc4(43, 40, 64, 255), 0);
+                addPanel(m_pageContent, {151.f, y - 15.f}, {281.f, 31.f}, ccc4(43, 40, 64, 255), 0);
             }
 
             auto label = CCLabelBMFont::create(option.label, "bigFont.fnt");
             if (label) {
                 label->setAnchorPoint({0.f, 0.5f});
-                label->setScale(0.36f);
-                label->setPosition({177.f, y});
+                label->setScale(0.43f);
+                label->setPosition({160.f, y});
                 m_pageContent->addChild(label, 2);
             }
         }
@@ -199,24 +191,24 @@ protected:
                 if (option.values.empty()) continue;
 
                 auto current = Mod::get()->getSavedValue<std::string>(option.key, option.values.front());
-                auto valueSprite = ButtonSprite::create(
-                    current.c_str(), "bigFont.fnt", "GJ_button_01.png", 0.34f
-                );
-                if (!valueSprite) continue;
+                auto valueLabel = CCLabelBMFont::create(current.c_str(), "bigFont.fnt");
+                if (!valueLabel) continue;
+                valueLabel->setScale(0.43f);
+                valueLabel->setColor(ccc3(255, 151, 190));
 
-                auto valueButton = CCMenuItemSpriteExtra::create(
-                    valueSprite, this, menu_selector(RecorderPopup::onOption)
+                auto valueButton = CCMenuItemLabel::create(
+                    valueLabel, this, menu_selector(RecorderPopup::onOption)
                 );
                 if (!valueButton) continue;
                 valueButton->setTag(i);
-                valueButton->setPosition({430.f, startY - static_cast<float>(i) * rowHeight});
+                valueButton->setPosition({390.f, startY - static_cast<float>(i) * rowHeight});
                 controls->addChild(valueButton);
             }
             // Higher z-order than every row and text label.
             m_pageContent->addChild(controls, 20);
         }
 
-        addLabel(m_pageContent, "Tap a value to cycle options", {320.f, 28.f}, 0.31f,
+        addLabel(m_pageContent, "Tap a value to cycle options", {300.f, 22.f}, 0.36f,
                  "chatFont.fnt", ccc3(175, 175, 175), 3);
         this->rebuildTabs();
     }
