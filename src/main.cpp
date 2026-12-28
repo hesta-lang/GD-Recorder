@@ -60,22 +60,22 @@ char const* const kPageNames[] = {
     "General", "Video", "Audio", "Export", "Clips", "Library", "Device"
 };
 
-void addPanel(CCNode* parent, CCPoint position, CCSize size, ccColor4B color) {
+void addPanel(CCNode* parent, CCPoint position, CCSize size, ccColor4B color, int z = 0) {
     auto panel = CCLayerColor::create(color, size.width, size.height);
     if (!panel) return;
     panel->setAnchorPoint({0.f, 0.f});
     panel->setPosition(position);
-    parent->addChild(panel);
+    parent->addChild(panel, z);
 }
 
 void addLabel(CCNode* parent, char const* value, CCPoint position, float scale,
-              char const* font = "chatFont.fnt", ccColor3B color = ccc3(255, 255, 255)) {
+              char const* font = "chatFont.fnt", ccColor3B color = ccc3(255, 255, 255), int z = 2) {
     auto label = CCLabelBMFont::create(value, font);
     if (!label) return;
     label->setColor(color);
     label->setScale(scale);
     label->setPosition(position);
-    parent->addChild(label);
+    parent->addChild(label, z);
 }
 }
 
@@ -83,45 +83,65 @@ class RecorderPopup final : public Popup {
 protected:
     int m_activePage = 0;
     CCNode* m_pageContent = nullptr;
+    CCMenu* m_tabMenu = nullptr;
     std::vector<RecorderOption> m_activeOptions;
 
     bool init() {
         if (!Popup::init(500.f, 330.f)) return false;
 
+        // Keep the native Popup title only. A second custom title caused the
+        // duplicated heading visible in the previous build.
         this->setTitle("GD-Recorder");
         auto size = m_mainLayer->getContentSize();
 
-        // Jade Counter-inspired layout: top tabs, status strip and two content columns.
-        addPanel(m_mainLayer, {15.f, 17.f}, {470.f, 205.f}, ccc4(45, 45, 45, 255));
-        addPanel(m_mainLayer, {19.f, 21.f}, {143.f, 197.f}, ccc4(39, 39, 39, 255));
-        addPanel(m_mainLayer, {168.f, 21.f}, {313.f, 197.f}, ccc4(39, 39, 39, 255));
-        addPanel(m_mainLayer, {19.f, 224.f}, {462.f, 25.f}, ccc4(35, 35, 35, 255));
+        // Cover the default blue interior while leaving Popup's outer frame intact.
+        addPanel(m_mainLayer, {0.f, 0.f}, size, ccc4(82, 82, 82, 255), -10);
+        addPanel(m_mainLayer, {13.f, 14.f}, {474.f, 205.f}, ccc4(43, 43, 43, 255), -5);
+        addPanel(m_mainLayer, {17.f, 18.f}, {136.f, 197.f}, ccc4(37, 37, 37, 255), -4);
+        addPanel(m_mainLayer, {157.f, 18.f}, {326.f, 197.f}, ccc4(37, 37, 37, 255), -4);
+        addPanel(m_mainLayer, {17.f, 220.f}, {466.f, 24.f}, ccc4(34, 34, 34, 255), -4);
 
-        addLabel(m_mainLayer, "GD-RECORDER", {size.width / 2.f, 283.f}, 0.62f, "goldFont.fnt");
-        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {250.f, 236.f}, 0.38f, "chatFont.fnt", ccc3(190, 190, 190));
+        addLabel(m_mainLayer, "SETTINGS", {85.f, 190.f}, 0.42f, "chatFont.fnt", ccc3(145, 215, 190));
+        addLabel(m_mainLayer, "Preferences are saved", {85.f, 133.f}, 0.34f);
+        addLabel(m_mainLayer, "locally on this device.", {85.f, 117.f}, 0.34f);
+        addLabel(m_mainLayer, "Recording engine:", {85.f, 78.f}, 0.34f);
+        addLabel(m_mainLayer, "Not available yet", {85.f, 60.f}, 0.36f, "chatFont.fnt", ccc3(238, 190, 105));
+        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {250.f, 232.f}, 0.34f, "chatFont.fnt", ccc3(185, 185, 185));
 
-        auto tabs = CCMenu::create();
-        tabs->setPosition(CCPointZero);
-        tabs->setID("gd-recorder-tabs");
-        m_mainLayer->addChild(tabs, 5);
+        this->showPage(0);
+        return true;
+    }
 
+    void rebuildTabs() {
+        if (m_tabMenu) {
+            m_tabMenu->removeFromParentAndCleanup(true);
+            m_tabMenu = nullptr;
+        }
+
+        m_tabMenu = CCMenu::create();
+        if (!m_tabMenu) return;
+        m_tabMenu->setPosition(CCPointZero);
+        m_tabMenu->setID("gd-recorder-tabs");
+
+        // Equal-width slots keep all seven categories inside the popup.
+        constexpr float firstX = 39.f;
+        constexpr float stepX = 70.3f;
         for (int i = 0; i < 7; ++i) {
             auto sprite = ButtonSprite::create(
                 kPageNames[i], "bigFont.fnt",
-                i == 0 ? "GJ_button_06.png" : "GJ_button_04.png",
-                0.48f
+                i == m_activePage ? "GJ_button_06.png" : "GJ_button_04.png",
+                0.34f
             );
             if (!sprite) continue;
             auto button = CCMenuItemSpriteExtra::create(
                 sprite, this, menu_selector(RecorderPopup::onTab)
             );
+            if (!button) continue;
             button->setTag(i);
-            button->setPosition({43.f + static_cast<float>(i) * 69.f, 264.f});
-            tabs->addChild(button);
+            button->setPosition({firstX + static_cast<float>(i) * stepX, 264.f});
+            m_tabMenu->addChild(button);
         }
-
-        this->showPage(0);
-        return true;
+        m_mainLayer->addChild(m_tabMenu, 20);
     }
 
     void showPage(int page) {
@@ -137,57 +157,67 @@ protected:
 
         m_pageContent = CCNode::create();
         m_pageContent->setID("gd-recorder-page-content");
-        m_mainLayer->addChild(m_pageContent, 4);
+        m_mainLayer->addChild(m_pageContent, 5);
 
-        // Left column: selected category and honest feature status.
-        addLabel(m_pageContent, kPageNames[page], {90.f, 193.f}, 0.58f, "goldFont.fnt");
-        addLabel(m_pageContent, "SETTINGS", {90.f, 163.f}, 0.40f, "chatFont.fnt", ccc3(150, 220, 200));
-        addLabel(m_pageContent, "Preferences are saved", {90.f, 129.f}, 0.34f);
-        addLabel(m_pageContent, "locally on this device.", {90.f, 113.f}, 0.34f);
-        addLabel(m_pageContent, "Recording engine:", {90.f, 76.f}, 0.36f);
-        addLabel(m_pageContent, "Not available yet", {90.f, 58.f}, 0.38f, "chatFont.fnt", ccc3(245, 190, 100));
+        // Left information column.
+        addLabel(m_pageContent, kPageNames[page], {86.f, 181.f}, 0.56f, "goldFont.fnt");
+        addLabel(m_pageContent, "OPTIONS", {86.f, 151.f}, 0.38f, "chatFont.fnt", ccc3(145, 215, 190));
+        addLabel(m_pageContent, "Changes are stored", {86.f, 119.f}, 0.31f);
+        addLabel(m_pageContent, "on this device.", {86.f, 103.f}, 0.31f);
+        addLabel(m_pageContent, "Recorder status", {86.f, 69.f}, 0.34f);
+        addLabel(m_pageContent, "UI preview only", {86.f, 51.f}, 0.34f, "chatFont.fnt", ccc3(238, 190, 105));
 
-        auto menu = CCMenu::create();
-        menu->setPosition(CCPointZero);
-        m_pageContent->addChild(menu);
-
-        float const startY = 190.f;
+        // Draw all row backgrounds and labels before adding the interactive menu.
+        // This prevents row layers from covering the value buttons.
+        float const startY = 184.f;
+        constexpr float rowHeight = 42.f;
         for (int i = 0; i < static_cast<int>(m_activeOptions.size()); ++i) {
             auto const& option = m_activeOptions[i];
-            float const y = startY - static_cast<float>(i) * 36.f;
+            float const y = startY - static_cast<float>(i) * rowHeight;
 
             if (i % 2 == 0) {
-                auto row = CCLayerColor::create(ccc4(48, 48, 48, 255), 300.f, 32.f);
-                if (row) {
-                    row->setAnchorPoint({0.f, 0.f});
-                    row->setPosition({174.f, y - 16.f});
-                    m_pageContent->addChild(row);
-                }
+                addPanel(m_pageContent, {165.f, y - 17.f}, {310.f, 35.f}, ccc4(49, 49, 49, 255), 0);
             }
 
             auto label = CCLabelBMFont::create(option.label, "chatFont.fnt");
             if (label) {
                 label->setAnchorPoint({0.f, 0.5f});
-                label->setScale(0.42f);
-                label->setPosition({183.f, y});
-                m_pageContent->addChild(label);
+                label->setScale(0.39f);
+                label->setPosition({177.f, y});
+                m_pageContent->addChild(label, 2);
             }
-
-            auto current = Mod::get()->getSavedValue<std::string>(option.key, option.values.front());
-            auto valueSprite = ButtonSprite::create(
-                current.c_str(), "bigFont.fnt", "GJ_button_01.png", 0.42f
-            );
-            if (!valueSprite) continue;
-
-            auto valueButton = CCMenuItemSpriteExtra::create(
-                valueSprite, this, menu_selector(RecorderPopup::onOption)
-            );
-            valueButton->setTag(i);
-            valueButton->setPosition({430.f, y});
-            menu->addChild(valueButton);
         }
 
-        addLabel(m_pageContent, "Tap a value to change it", {324.f, 34.f}, 0.34f, "chatFont.fnt", ccc3(175, 175, 175));
+        auto controls = CCMenu::create();
+        if (controls) {
+            controls->setPosition(CCPointZero);
+            controls->setID("gd-recorder-option-controls");
+
+            for (int i = 0; i < static_cast<int>(m_activeOptions.size()); ++i) {
+                auto const& option = m_activeOptions[i];
+                if (option.values.empty()) continue;
+
+                auto current = Mod::get()->getSavedValue<std::string>(option.key, option.values.front());
+                auto valueSprite = ButtonSprite::create(
+                    current.c_str(), "bigFont.fnt", "GJ_button_01.png", 0.34f
+                );
+                if (!valueSprite) continue;
+
+                auto valueButton = CCMenuItemSpriteExtra::create(
+                    valueSprite, this, menu_selector(RecorderPopup::onOption)
+                );
+                if (!valueButton) continue;
+                valueButton->setTag(i);
+                valueButton->setPosition({430.f, startY - static_cast<float>(i) * rowHeight});
+                controls->addChild(valueButton);
+            }
+            // Higher z-order than every row and text label.
+            m_pageContent->addChild(controls, 20);
+        }
+
+        addLabel(m_pageContent, "Tap a value to cycle options", {320.f, 28.f}, 0.31f,
+                 "chatFont.fnt", ccc3(175, 175, 175), 3);
+        this->rebuildTabs();
     }
 
     void onTab(CCObject* sender) {
@@ -233,7 +263,6 @@ class $modify(GDRecorderPauseLayer, PauseLayer) {
             return;
         }
 
-        // The first CCMenu is created by PauseLayer::customSetup for its native controls.
         auto menu = mainLayer->getChildByType<CCMenu>(0);
         if (!menu) {
             log::error("[GD-Recorder] Native pause menu not found");
@@ -250,12 +279,9 @@ class $modify(GDRecorderPauseLayer, PauseLayer) {
         if (!button) return;
         button->setID("gd-recorder-button");
 
-        // Preserve the menu's own layout. If it has no layout manager, append
-        // after the existing controls using their measured positions.
         float minX = 0.f, maxX = 0.f, minY = 0.f, maxY = 0.f;
         bool hasItems = false;
         for (auto child : CCArrayExt<CCNode*>(menu->getChildren())) {
-            if (child == button) continue;
             auto pos = child->getPosition();
             if (!hasItems) {
                 minX = maxX = pos.x;
@@ -278,8 +304,7 @@ class $modify(GDRecorderPauseLayer, PauseLayer) {
             }
         }
         menu->updateLayout();
-        log::info("[GD-Recorder] Button attached to the native pause menu");
-
+        log::info("[GD-Recorder] Button attached to native pause menu");
     }
 
     void onGDRecorder(CCObject*) {
