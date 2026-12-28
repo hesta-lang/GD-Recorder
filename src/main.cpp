@@ -250,21 +250,38 @@ class $modify(GDRecorderPauseLayer, PauseLayer) {
         if (!button) return;
         button->setID("gd-recorder-button");
 
-        // Insert into the existing vanilla pause-menu row. Its layout manager
-        // determines the position and spacing; never use a screen-corner fallback.
-        CCNode* parentMenu = this->getChildByID("right-button-menu");
-        if (!parentMenu) parentMenu = this->getChildByID("left-button-menu");
-        if (!parentMenu) parentMenu = this->getChildByID("center-button-menu");
-
-        auto menu = typeinfo_cast<CCMenu*>(parentMenu);
-        if (!menu) {
-            log::error("[GD-Recorder] Vanilla pause button menu was not found; not placing a floating button");
+        // In Geometry Dash 2.2091, Node IDs are attached to PauseLayer's
+        // "main-layer", not to PauseLayer itself. Resolve that container first.
+        CCNode* mainLayer = this->getChildByID("main-layer");
+        if (!mainLayer) {
+            // Keep the button usable even when geode.node-ids is not installed.
+            mainLayer = this->getChildByType<CCLayer>(0);
+        }
+        if (!mainLayer) {
+            log::error("[GD-Recorder] Could not resolve PauseLayer main layer");
             return;
         }
 
-        menu->addChild(button);
-        menu->updateLayout();
-        log::info("[GD-Recorder] Placeholder inserted into vanilla pause menu row");
+        CCMenu* menu = typeinfo_cast<CCMenu*>(mainLayer->getChildByID("right-button-menu"));
+        if (!menu) menu = typeinfo_cast<CCMenu*>(mainLayer->getChildByID("left-button-menu"));
+        if (!menu) menu = typeinfo_cast<CCMenu*>(mainLayer->getChildByID("center-button-menu"));
+
+        if (menu) {
+            menu->addChild(button);
+            menu->updateLayout();
+            log::info("[GD-Recorder] Placeholder inserted into vanilla pause menu");
+            return;
+        }
+
+        // Node IDs may not be available. Create a small menu in the same
+        // right-side area used by the vanilla pause-menu controls.
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+        auto fallbackMenu = CCMenu::create();
+        fallbackMenu->setID("gd-recorder-fallback-menu");
+        fallbackMenu->setPosition({winSize.width - 36.f, winSize.height / 2.f});
+        fallbackMenu->addChild(button);
+        mainLayer->addChild(fallbackMenu, 20);
+        log::warn("[GD-Recorder] Vanilla menu IDs unavailable; using right-side fallback position");
     }
 
     void onGDRecorder(CCObject*) {
