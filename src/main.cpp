@@ -99,7 +99,8 @@ protected:
         addPanel(m_mainLayer, {13.f, 14.f}, {474.f, 205.f}, ccc4(34, 31, 52, 255), 1);
         addPanel(m_mainLayer, {17.f, 18.f}, {136.f, 197.f}, ccc4(29, 27, 46, 255), 2);
         addPanel(m_mainLayer, {157.f, 18.f}, {326.f, 197.f}, ccc4(31, 29, 49, 255), 2);
-        addPanel(m_mainLayer, {17.f, 220.f}, {466.f, 24.f}, ccc4(27, 25, 43, 255), 2);\n        addPanel(m_mainLayer, {17.f, 217.f}, {466.f, 3.f}, ccc4(222, 83, 130, 255), 3);
+        addPanel(m_mainLayer, {17.f, 220.f}, {466.f, 24.f}, ccc4(27, 25, 43, 255), 2);
+        addPanel(m_mainLayer, {17.f, 217.f}, {466.f, 3.f}, ccc4(222, 83, 130, 255), 3);
 
         addLabel(m_mainLayer, "SETTINGS", {85.f, 190.f}, 0.42f, "bigFont.fnt", ccc3(235, 119, 157), 5);
         addLabel(m_mainLayer, "Preferences are saved", {85.f, 133.f}, 0.34f);
