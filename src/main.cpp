@@ -95,18 +95,18 @@ protected:
         auto size = m_mainLayer->getContentSize();
 
         // Cover the default blue interior while leaving Popup's outer frame intact.
-        addPanel(m_mainLayer, {0.f, 0.f}, size, ccc4(82, 82, 82, 255), -10);
-        addPanel(m_mainLayer, {13.f, 14.f}, {474.f, 205.f}, ccc4(43, 43, 43, 255), -5);
-        addPanel(m_mainLayer, {17.f, 18.f}, {136.f, 197.f}, ccc4(37, 37, 37, 255), -4);
-        addPanel(m_mainLayer, {157.f, 18.f}, {326.f, 197.f}, ccc4(37, 37, 37, 255), -4);
-        addPanel(m_mainLayer, {17.f, 220.f}, {466.f, 24.f}, ccc4(34, 34, 34, 255), -4);
+        addPanel(m_mainLayer, {0.f, 0.f}, size, ccc4(38, 35, 59, 255), 0);
+        addPanel(m_mainLayer, {13.f, 14.f}, {474.f, 205.f}, ccc4(34, 31, 52, 255), 1);
+        addPanel(m_mainLayer, {17.f, 18.f}, {136.f, 197.f}, ccc4(29, 27, 46, 255), 2);
+        addPanel(m_mainLayer, {157.f, 18.f}, {326.f, 197.f}, ccc4(31, 29, 49, 255), 2);
+        addPanel(m_mainLayer, {17.f, 220.f}, {466.f, 24.f}, ccc4(27, 25, 43, 255), 2);\n        addPanel(m_mainLayer, {17.f, 217.f}, {466.f, 3.f}, ccc4(222, 83, 130, 255), 3);
 
-        addLabel(m_mainLayer, "SETTINGS", {85.f, 190.f}, 0.42f, "chatFont.fnt", ccc3(145, 215, 190));
+        addLabel(m_mainLayer, "SETTINGS", {85.f, 190.f}, 0.42f, "bigFont.fnt", ccc3(235, 119, 157), 5);
         addLabel(m_mainLayer, "Preferences are saved", {85.f, 133.f}, 0.34f);
         addLabel(m_mainLayer, "locally on this device.", {85.f, 117.f}, 0.34f);
         addLabel(m_mainLayer, "Recording engine:", {85.f, 78.f}, 0.34f);
         addLabel(m_mainLayer, "Not available yet", {85.f, 60.f}, 0.36f, "chatFont.fnt", ccc3(238, 190, 105));
-        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {250.f, 232.f}, 0.34f, "chatFont.fnt", ccc3(185, 185, 185));
+        addLabel(m_mainLayer, "ENGINE NOT IMPLEMENTED", {250.f, 232.f}, 0.34f, "bigFont.fnt", ccc3(193, 183, 210), 5);
 
         this->showPage(0);
         return true;
@@ -160,12 +160,12 @@ protected:
         m_mainLayer->addChild(m_pageContent, 5);
 
         // Left information column.
-        addLabel(m_pageContent, kPageNames[page], {86.f, 181.f}, 0.56f, "goldFont.fnt");
-        addLabel(m_pageContent, "OPTIONS", {86.f, 151.f}, 0.38f, "chatFont.fnt", ccc3(145, 215, 190));
+        addLabel(m_pageContent, kPageNames[page], {86.f, 181.f}, 0.52f, "goldFont.fnt", ccc3(255, 255, 255));
+        addLabel(m_pageContent, "OPTIONS", {86.f, 151.f}, 0.38f, "bigFont.fnt", ccc3(235, 119, 157));
         addLabel(m_pageContent, "Changes are stored", {86.f, 119.f}, 0.31f);
         addLabel(m_pageContent, "on this device.", {86.f, 103.f}, 0.31f);
-        addLabel(m_pageContent, "Recorder status", {86.f, 69.f}, 0.34f);
-        addLabel(m_pageContent, "UI preview only", {86.f, 51.f}, 0.34f, "chatFont.fnt", ccc3(238, 190, 105));
+        addLabel(m_pageContent, "Recorder status", {86.f, 69.f}, 0.34f, "bigFont.fnt", ccc3(193, 183, 210));
+        addLabel(m_pageContent, "UI preview only", {86.f, 51.f}, 0.34f, "bigFont.fnt", ccc3(238, 190, 105));
 
         // Draw all row backgrounds and labels before adding the interactive menu.
         // This prevents row layers from covering the value buttons.
@@ -176,13 +176,13 @@ protected:
             float const y = startY - static_cast<float>(i) * rowHeight;
 
             if (i % 2 == 0) {
-                addPanel(m_pageContent, {165.f, y - 17.f}, {310.f, 35.f}, ccc4(49, 49, 49, 255), 0);
+                addPanel(m_pageContent, {165.f, y - 17.f}, {310.f, 35.f}, ccc4(43, 40, 64, 255), 0);
             }
 
-            auto label = CCLabelBMFont::create(option.label, "chatFont.fnt");
+            auto label = CCLabelBMFont::create(option.label, "bigFont.fnt");
             if (label) {
                 label->setAnchorPoint({0.f, 0.5f});
-                label->setScale(0.39f);
+                label->setScale(0.36f);
                 label->setPosition({177.f, y});
                 m_pageContent->addChild(label, 2);
             }
